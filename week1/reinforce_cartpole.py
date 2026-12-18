@@ -35,17 +35,24 @@ class Policy(nn.Module):
         return torch.distributions.Categorical(logits=self.net(obs))
 
 
+class ValueNetwork(nn.Module):
+    """Estimates the expected return from a CartPole state."""
+
+    def __init__(self, obs_dim=4, hidden=64):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(obs_dim, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, 1),
+        )
+
+    def forward(self, obs):
+        return self.net(obs).squeeze(-1)
+
+
 def run_episode(env, policy):
-<<<<<<< HEAD
     """Plays one episode; returns log-probs, rewards and visited states."""
     obs, _ = env.reset()
-    log_probs, rewards, states = [], [], []
-    done = False
-    while not done:
-        states.append(obs.copy())
-=======
-    """Plays one episode; returns log-probs, rewards and states."""
-    obs, _ = env.reset()
 
     log_probs, rewards, states = [], [], []
 
@@ -53,27 +60,20 @@ def run_episode(env, policy):
     while not done:
         states.append(obs.copy())
 
->>>>>>> 206768e (Complete Week 1 TODO 1: collect visited states)
         dist = policy(torch.as_tensor(obs, dtype=torch.float32))
         action = dist.sample()
 
         log_probs.append(dist.log_prob(action))
 
         obs, reward, terminated, truncated, _ = env.step(action.item())
-
         rewards.append(reward)
         done = terminated or truncated
-<<<<<<< HEAD
-    return torch.stack(log_probs), rewards, torch.tensor(np.array(states), dtype=torch.float32)
-=======
 
     return (
         torch.stack(log_probs),
         rewards,
         torch.tensor(np.array(states), dtype=torch.float32)
     )
->>>>>>> 206768e (Complete Week 1 TODO 1: collect visited states)
-
 
 def discounted_returns(rewards, gamma):
     """G_t = r_t + gamma * r_{t+1} + gamma^2 * r_{t+2} + ..."""
@@ -99,19 +99,25 @@ def main():
     env.reset(seed=args.seed)
     policy = Policy()
     opt = torch.optim.Adam(policy.parameters(), lr=args.lr)
+    value_net = ValueNetwork()
+    value_opt = torch.optim.Adam(value_net.parameters(), lr=args.lr)
 
     # TODO 2 (baseline): create a value network V(s) and its own optimiser here.
 
     lengths = []
     for ep in range(args.episodes):
-        log_probs, rewards = run_episode(env, policy)
+        log_probs, rewards, states = run_episode(env, policy)
         returns = discounted_returns(rewards, args.gamma)
 
         if args.baseline:
-            # TODO 1: replace this line with advantages = returns - V(s_t).
-            #         You will need run_episode to also return the visited states.
-            # TODO 3: fit V(s) to the returns with an MSE loss each episode.
-            raise NotImplementedError("Finish TODOs 1-3 to enable --baseline")
+          values = value_net(states).squeeze(-1)
+          advantages = returns - values.detach()
+
+          value_loss = nn.functional.mse_loss(values, returns)
+
+          value_opt.zero_grad()
+          value_loss.backward()
+          value_opt.step()
         else:
             # Normalising returns is a crude baseline; try removing it and compare.
             advantages = (returns - returns.mean()) / (returns.std() + 1e-8)
