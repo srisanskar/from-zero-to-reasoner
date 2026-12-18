@@ -36,19 +36,43 @@ class Policy(nn.Module):
 
 
 def run_episode(env, policy):
+<<<<<<< HEAD
     """Plays one episode; returns log-probs, rewards and visited states."""
     obs, _ = env.reset()
     log_probs, rewards, states = [], [], []
     done = False
     while not done:
         states.append(obs.copy())
+=======
+    """Plays one episode; returns log-probs, rewards and states."""
+    obs, _ = env.reset()
+
+    log_probs, rewards, states = [], [], []
+
+    done = False
+    while not done:
+        states.append(obs.copy())
+
+>>>>>>> 206768e (Complete Week 1 TODO 1: collect visited states)
         dist = policy(torch.as_tensor(obs, dtype=torch.float32))
         action = dist.sample()
+
         log_probs.append(dist.log_prob(action))
+
         obs, reward, terminated, truncated, _ = env.step(action.item())
+
         rewards.append(reward)
         done = terminated or truncated
+<<<<<<< HEAD
     return torch.stack(log_probs), rewards, torch.tensor(np.array(states), dtype=torch.float32)
+=======
+
+    return (
+        torch.stack(log_probs),
+        rewards,
+        torch.tensor(np.array(states), dtype=torch.float32)
+    )
+>>>>>>> 206768e (Complete Week 1 TODO 1: collect visited states)
 
 
 def discounted_returns(rewards, gamma):
