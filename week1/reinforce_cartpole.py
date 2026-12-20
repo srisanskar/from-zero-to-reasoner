@@ -132,6 +132,12 @@ def main():
         if (ep + 1) % 50 == 0:
             print(f"episode {ep + 1:4d}  mean length (last 50): {np.mean(lengths[-50:]):6.1f}")
 
+    # Save episode lengths for comparison across seeds
+    mode = "baseline" if args.baseline else "vanilla"
+    np.save(f"{mode}_seed{args.seed}.npy", np.array(lengths))
+    print(f"Saved {mode}_seed{args.seed}.npy")
+
+
     if plt is not None:
         plt.plot(lengths, alpha=0.4, label="episode length")
         smooth = np.convolve(lengths, np.ones(20) / 20, mode="valid")
