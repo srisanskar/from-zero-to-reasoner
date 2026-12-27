@@ -1,28 +1,36 @@
 # Week 2 Results
 
-## Task comparison
+## Task Evaluation
 
-All level 1 evaluations used 50 problems and 4 samples per problem.
+I tested the three tasks using Qwen2.5-0.5B-Instruct at level 1, with 50 problems and 4 samples per problem.
 
-| Task | Level | Accuracy | All wrong | All right | Mixed groups | Avg. completion length |
+| Task | Level | Accuracy | All Wrong | All Right | Mixed Groups | Avg. Length |
 |---|---:|---:|---:|---:|---:|---:|
 | Multiplication | 1 | 40% | 32% | 16% | 52% | 56 tokens |
 | Calendar | 1 | 11% | 68% | 0% | 32% | 3 tokens |
-| Unit conversion | 1 | 53% | 6% | 10% | 84% | 123 tokens |
-| Unit conversion | 2 | 38% | 26% | 6% | 68% | 132 tokens |
+| Unit Conversion | 1 | 53% | 6% | 10% | 84% | 123 tokens |
+| Unit Conversion | 2 | 38% | 26% | 6% | 68% | 132 tokens |
 
-## Chosen task: Unit conversion
+All evaluations used 50 problems with 4 samples per problem.
 
-I chose unit conversion as the task for the next stage. At level 1, the model gets 53% accuracy, which is within the target range. More importantly, 84% of the groups have a mix of correct and incorrect responses, giving GRPO useful learning signal.
+## Task Selection
 
-At level 2, accuracy drops to 38%, but 68% of groups are still mixed. This suggests that the task can be made harder while retaining useful variation in rewards.
+I decided to go with the unit conversion task for the next part of the project.
 
-## Failure observations
+It had the highest accuracy among the three tasks at level 1, but more importantly, 84% of the problems had a mix of correct and incorrect responses. This is useful for GRPO because it gives the model different responses to compare and learn from.
 
-- **Multiplication:** The model makes arithmetic mistakes, sometimes uses incorrect multiplication steps, and occasionally gives an incorrect final answer despite showing working.
-- **Calendar:** The model struggles to calculate weekdays, even for relatively small day offsets. Most responses are incorrect.
-- **Unit conversion:** The model sometimes forgets the conversion factor of 1000, makes division errors, or confuses liters with milliliters. Some responses contain contradictory calculations, while others give a correct result after incorrect initial reasoning. A few responses are truncated or do not follow the requested answer-tag format.
+I also tested it at level 2. Accuracy dropped to 38%, and mixed groups were still present in 68% of the problems. This suggests that the task becomes harder without becoming completely impossible for the model.
 
-## Final decision
+## Observations
 
-Unit conversion is the best candidate because it has a suitable starting accuracy and the highest proportion of mixed groups at level 1. Level 2 also provides a useful increase in difficulty without eliminating the mixed-group signal.
+- **Multiplication:** The model could solve some problems but made arithmetic mistakes on others. It sometimes gave an incorrect final answer even when its working looked reasonable.
+- **Calendar:** The model struggled with calculating weekdays. Its accuracy was quite low, and it often gave incorrect weekday names.
+- **Unit conversion:** The model handled simpler conversions reasonably well, but made mistakes when converting liters to milliliters or dividing the volume equally between bottles. At higher difficulty, errors in both conversion and division became more noticeable.
+- Some responses did not follow the requested `<answer>` tag format. The reward checker can still extract an answer from the response in these cases, so the accuracy scores measure answer correctness and not strict formatting.
+- A few responses were cut off before completion, although truncation was relatively low.
+
+## Final Choice
+
+**Selected task: Unit Conversion**
+
+I chose this task because it provides a reasonable balance between the model getting some answers right and still making enough mistakes for reinforcement learning to improve. It also has a high percentage of mixed groups at both tested difficulty levels, making it a suitable choice for the upcoming GRPO implementation.
